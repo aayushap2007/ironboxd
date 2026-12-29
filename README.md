@@ -15,6 +15,9 @@
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/Firebase-Auth_%26_Firestore-FFCA28?style=flat&logo=firebase&logoColor=black" alt="Firebase" />
+  <a href="https://github.com/aayushap2007/ironboxd/releases/tag/v1.4.0">
+    <img src="https://img.shields.io/badge/Release-v1.4.0-ff6c12?style=flat&logo=github&logoColor=white" alt="Release v1.4.0" />
+  </a>
   <img src="https://img.shields.io/badge/PWA-Installable-22e58b?style=flat" alt="Installable PWA" />
 </p>
 
@@ -24,6 +27,8 @@
   <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp;
   <a href="#complete-feature-list">Every Feature</a>
+  &nbsp;·&nbsp;
+  <a href="#controls--gestures">Controls</a>
   &nbsp;·&nbsp;
   <a href="#architecture">Architecture</a>
   &nbsp;·&nbsp;
@@ -57,16 +62,10 @@ No account is required to explore — visitors automatically get a fully interac
 | <img src="docs/screenshots/workout-edit.jpg" alt="Edit mode revealing trash buttons to remove exercises" /> | <img src="docs/screenshots/exercise-library.jpg" alt="Categorized exercise library with muscle highlight thumbnails" /> |
 | **Log Workout (Body Map + Auto-Title)** | **Minimal Diary List** |
 | <img src="docs/screenshots/log-modal.jpg" alt="Log Workout modal showing front/back body map and auto-generated Pull Day title" /> | <img src="docs/screenshots/diary-list.jpg" alt="Minimal workout diary list grouped by month" /> |
-| **Diary Month Calendar** | **Profile Counters (Fractions & `%` Toggle)** |
-| <img src="docs/screenshots/diary-calendar.jpg" alt="Interactive monthly workout calendar" /> | <img src="docs/screenshots/profile-percent.jpg" alt="Profile showing percentage toggle counters and monthly calendar" /> |
-
-<details>
-  <summary><strong>See Profile Fraction Mode (`12/365`, `9/31`, `1/7`)</strong></summary>
-  <br />
-  <p align="center">
-    <img src="docs/screenshots/profile-overview.jpg" alt="Profile showing fraction counters for This Year, This Month, and This Week" width="90%" />
-  </p>
-</details>
+| **Workout Detail Modal** | **Diary Month Calendar** |
+| <img src="docs/screenshots/workout-detail.jpg" alt="Workout detail modal showing vertical poster, notes, and body map" /> | <img src="docs/screenshots/diary-calendar.jpg" alt="Interactive monthly workout calendar" /> |
+| **Profile Counters (Fractions)** | **Profile Counters (`%` Toggle Mode)** |
+| <img src="docs/screenshots/profile-overview.jpg" alt="Profile showing fraction counters for This Year, This Month, and This Week" /> | <img src="docs/screenshots/profile-percent.jpg" alt="Profile showing percentage toggle counters and monthly calendar" /> |
 
 > Want a standalone presentation deck? Open **[`Ironboxd_Showcase.pdf`](Ironboxd_Showcase.pdf)** (11 full-bleed `16:9` retina pages).
 
@@ -171,6 +170,23 @@ Every single feature currently built into **ironboxd**:
 
 ---
 
+## Controls & Gestures
+
+| Action | Where | Result |
+| --- | --- | --- |
+| **Vertical scroll wheel** | Card headers, peeking strips, or outer margins | Flips cleanly between `MONDAY`–`SUNDAY` while keeping the page frozen |
+| **Vertical scroll / swipe** | Inside the dark exercise list box | Scrolls **only** exercises (strictly isolated from day switching) |
+| **Horizontal wheel / trackpad** | Over `MON`–`SUN` or mobile `Workout \| Diary \| Profile` bar | Slides smoothly across days or tabs |
+| **Drag / scrub left ↔ right** | On any `SlidingPillTabs` bar | Live liquid-glass thumb tracking (`liveSwitch` glides the card deck in real time) |
+| **Touch swipe / drag** | On weekday card headers and edges | Damped finger tracking with rubber-band edge resistance |
+| **Tap peeking day card** | Above or below the active weekday card | Jumps directly to that day |
+| **Keyboard arrows** | `Workout` tab (`ArrowUp` / `ArrowLeft`, `ArrowDown` / `ArrowRight`) | Switches to the previous or next weekday |
+| **Tap exercise row** | Default view (non-edit mode) | Checks off exercise with emerald tick mark & strikethrough (`localStorage`) |
+| **Click `Edit` / pencil icon** | Active weekday card header | Toggles **`Done`** mode revealing circular rose delete buttons |
+| **Click `This Year` / `This Month` / `This Week`** | `Profile` tab | Toggles each counter card between exact day fraction (`X/Y`) and `%` |
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -230,15 +246,40 @@ npm start         # Serves dist/ on http://127.0.0.1:8080
 
 ---
 
+## Deployment (Google Cloud Run)
+
+Production serves the Vite build through Express (`server.js`) with a lightweight `/healthz` check, `no-cache` headers on `index.html` and `manifest.webmanifest`, and `1y, immutable` caching on hashed `/assets/*` bundles.
+
+```bash
+npm ci
+npm run check          # TypeScript check
+npm run build          # Production bundle → dist/
+npm prune --omit=dev   # Trims node_modules/ to ~5 MB (express only)
+```
+
+`.gcloudignore` excludes local caches, dotfiles, `docs/`, `.github/`, `*.md`, `*.pdf`, `upload/`, and local clone directories so source uploads stay small and deploy quickly to **Google Cloud Run** (`asia-south1`, mapped to `https://ironboxd.cloud.run`).
+
+```bash
+gcloud alpha run deploy ironboxd \
+  --source . \
+  --region asia-south1 \
+  --allow-unauthenticated \
+  --quiet
+```
+
+> Make sure your Firebase Auth authorized domains include your Cloud Run URL, custom domain, and `localhost`.
+
+---
+
 ## Project Structure
 
 ```text
 ├── .github/
-│   ├── ISSUE_TEMPLATE/         # Bug report & feature request YAML forms
+│   ├── ISSUE_TEMPLATE/         # Bug report, feature request & chooser config
 │   ├── workflows/ci.yml        # GitHub Actions typecheck + build CI
-│   ├── dependabot.yml          # Weekly npm & Actions updates
+│   ├── dependabot.yml          # Grouped weekly npm & Actions updates
 │   └── pull_request_template.md
-├── docs/screenshots/           # Hero banner, mobile showcase & desktop gallery
+├── docs/screenshots/           # Hero banner, mobile showcase & 10 desktop shots
 ├── public/                     # App icons, favicons & manifest.webmanifest
 ├── src/
 │   ├── components/
@@ -262,13 +303,14 @@ npm start         # Serves dist/ on http://127.0.0.1:8080
 │   ├── main.tsx                # React entrypoint
 │   └── types.ts                # Shared TypeScript interfaces
 ├── CHANGELOG.md                # Release history
+├── CODE_OF_CONDUCT.md          # Community standards (Contributor Covenant 2.1)
 ├── CONTRIBUTING.md             # Contributor setup & conventions
 ├── SECURITY.md                 # Disclosure policy & security model
 ├── Ironboxd_Showcase.pdf       # 11-page visual presentation PDF
 ├── firebase-applet-config.json # Firebase Web SDK config
 ├── firebase-blueprint.json     # Firestore schema specification
 ├── firestore.rules             # Owner-only Firestore security rules
-├── server.js                   # Express server with cache headers
+├── server.js                   # Express server with /healthz & cache headers
 └── package.json
 ```
 
@@ -277,6 +319,6 @@ npm start         # Serves dist/ on http://127.0.0.1:8080
 ## Contributing & Security
 
 - Found a bug or have an idea? Open an issue using the [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml) or [Feature Request](.github/ISSUE_TEMPLATE/feature_request.yml) template.
-- Want to submit changes? See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Want to submit changes? See [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
 - Security concerns? Please follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
-- Release notes live in [CHANGELOG.md](CHANGELOG.md).
+- Release notes live in [CHANGELOG.md](CHANGELOG.md) and on the [Releases page (`v1.4.0`)](https://github.com/aayushap2007/ironboxd/releases/tag/v1.4.0).

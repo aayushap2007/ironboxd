@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live App (ironboxd.cloud.run)
+    url: https://ironboxd.cloud.run
+    about: Try the live app or reproduce an issue in the sample preview.
+  - name: Security Vulnerability
+    url: https://github.com/aayushap2007/ironboxd/security/advisories/new
+    about: Report security concerns privately instead of opening a public issue.
