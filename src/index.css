@@ -1,0 +1,389 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #090604;
+    color: #f4efe9;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #090604;
+    background-image:
+      radial-gradient(ellipse 68% 480px at 78% 12%, rgba(235, 112, 32, 0.24), transparent 68%),
+      radial-gradient(ellipse 55% 420px at 18% 85%, rgba(210, 92, 22, 0.16), transparent 70%),
+      radial-gradient(ellipse 40% 300px at 32% 18%, rgba(255, 145, 65, 0.08), transparent 70%);
+    background-attachment: fixed;
+  }
+}
+
+/* True warm-tinted frosted glassmorphism panel */
+.glass-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 232, 212, 0.055) 0%,
+    rgba(24, 17, 13, 0.56) 44%,
+    rgba(12, 9, 7, 0.72) 100%
+  );
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid rgba(255, 228, 200, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 220, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 24px 50px -22px rgba(0, 0, 0, 0.85);
+}
+
+/* Radiant amber-orange frosted glass showcase panel (matches reference "My cards") */
+.glass-panel-warm {
+  background:
+    radial-gradient(circle at 22% 12%, rgba(255, 168, 88, 0.52) 0%, rgba(196, 88, 22, 0.34) 38%, rgba(24, 15, 10, 0.78) 78%),
+    linear-gradient(165deg, rgba(214, 104, 34, 0.52) 0%, rgba(56, 28, 12, 0.62) 48%, rgba(14, 10, 8, 0.86) 100%);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(255, 196, 140, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 210, 0.32),
+    0 28px 56px -20px rgba(0, 0, 0, 0.9),
+    0 0 42px -18px rgba(255, 115, 29, 0.38);
+}
+
+/* Smoked dark inner glass card (matches reference VISA card & rows) */
+.glass-subcard {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 240, 225, 0.07) 0%,
+    rgba(22, 16, 13, 0.68) 60%,
+    rgba(12, 9, 8, 0.8) 100%
+  );
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(255, 232, 208, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 215, 0.16),
+    0 12px 28px -14px rgba(0, 0, 0, 0.82);
+}
+
+/* Opaque-base radiant orange deck card (prevents ghost bleed-through from stacked cards behind) */
+.glass-deck-active {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 168, 88, 0.56) 0%, rgba(196, 88, 22, 0.36) 40%, rgba(24, 14, 9, 0.96) 78%),
+    linear-gradient(165deg, #c85c1b 0%, #3a1a0a 52%, #0f0906 100%);
+  border: 1px solid rgba(255, 198, 144, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 216, 0.38),
+    0 28px 60px -20px rgba(0, 0, 0, 0.95),
+    0 0 46px -14px rgba(255, 115, 29, 0.48);
+}
+
+/* Opaque-base smoked dark peeking deck card */
+.glass-deck-peek {
+  background:
+    linear-gradient(155deg, rgba(255, 238, 222, 0.085) 0%, rgba(28, 20, 16, 0.98) 55%, rgba(14, 10, 8, 1) 100%);
+  border: 1px solid rgba(255, 232, 208, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 220, 0.18),
+    0 14px 30px -14px rgba(0, 0, 0, 0.9);
+}
+
+/* Back-compatibility helper classes upgraded to frosted glass */
+.card-3d {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 232, 212, 0.05) 0%,
+    rgba(22, 16, 12, 0.58) 46%,
+    rgba(12, 9, 7, 0.72) 100%
+  );
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 228, 200, 0.095);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 218, 0.13),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+    0 18px 36px -18px rgba(0, 0, 0, 0.85);
+}
+
+.card-3d-focus {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 140, 58, 0.12) 0%,
+    rgba(26, 17, 12, 0.74) 45%,
+    rgba(12, 9, 7, 0.84) 100%
+  );
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(255, 148, 72, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 192, 0.24),
+    0 24px 48px -18px rgba(0, 0, 0, 0.9),
+    0 0 34px -16px rgba(255, 115, 29, 0.38);
+}
+
+/* Tactile glossy orange pill button (matches "Transfer") */
+.btn-3d-orange {
+  background: linear-gradient(180deg, #ff8f3a 0%, #ff6c12 58%, #df4f00 100%);
+  color: #fff8f2;
+  border: 1px solid rgba(255, 210, 170, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 224, 0.55),
+    0 10px 24px -8px rgba(255, 108, 18, 0.55);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, filter 140ms ease;
+}
+
+.btn-3d-orange:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 224, 0.65),
+    0 14px 28px -8px rgba(255, 108, 18, 0.68);
+}
+
+.btn-3d-orange:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Smoked frosted pill button (matches "Request") */
+.btn-glass-smoke {
+  background: rgba(255, 232, 210, 0.11);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f8f2ec;
+  border: 1px solid rgba(255, 232, 210, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 242, 230, 0.16);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.btn-glass-smoke:hover {
+  background: rgba(255, 232, 210, 0.18);
+  border-color: rgba(255, 232, 210, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-glass-smoke:active {
+  transform: scale(0.98);
+}
+
+/* Crisp white high-contrast pill (matches bottom white CTA inside orange card) */
+.btn-glass-white {
+  background: rgba(255, 255, 255, 0.96);
+  color: #140d09;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 10px 26px -10px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.btn-glass-white:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+
+.btn-glass-white:active {
+  transform: scale(0.98);
+}
+
+/* Subtle interactive glass lift */
+.interactive-3d {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 240ms ease,
+    background-color 220ms ease;
+}
+
+.interactive-3d:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 160, 92, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 195, 0.22),
+    0 22px 42px -18px rgba(0, 0, 0, 0.92),
+    0 0 26px -12px rgba(255, 115, 29, 0.32);
+}
+
+.poster-surface {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.06) 0.75px, transparent 0),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.56) 100%);
+  background-size: 18px 18px, 100% 100%;
+}
+
+/* Smooth glass scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 210, 175, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 120, 35, 0.55);
+}
+
+/* Motion library */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes expandReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pillPop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.4;
+  }
+  70% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes deckCardPop {
+  0% {
+    opacity: 0.45;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes orbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0) scale(1.05);
+  }
+}
+
+@keyframes tabSlideFromRight {
+  from {
+    opacity: 0.4;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabSlideFromLeft {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-page {
+  animation: fadeSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-tab-right {
+  animation: tabSlideFromRight 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.animate-tab-left {
+  animation: tabSlideFromLeft 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.animate-row {
+  animation: fadeSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-modal {
+  animation: modalPop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-expand {
+  animation: expandReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-pill {
+  animation: pillPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-deck-card {
+  animation: deckCardPop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-orb {
+  animation: orbFloat 14s ease-in-out infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(62%) sepia(84%) saturate(1800%) hue-rotate(352deg) brightness(103%) contrast(101%);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 150ms ease;
+}
+input[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page,
+  .animate-tab-right,
+  .animate-tab-left,
+  .animate-row,
+  .animate-modal,
+  .animate-expand,
+  .animate-pill,
+  .animate-orb {
+    animation: none !important;
+  }
+  .interactive-3d,
+  .btn-3d-orange,
+  .btn-glass-smoke,
+  .btn-glass-white {
+    transition: none !important;
+  }
+}

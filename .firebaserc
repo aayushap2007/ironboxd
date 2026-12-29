@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "pelagic-focus-1tpdm",
+    "production": "pelagic-focus-1tpdm"
+  }
+}

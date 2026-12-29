@@ -1,0 +1,232 @@
+rules_version = '2';
+
+// Assumed Data Model (Ironboxd v3):
+// - Collection /workouts/{workoutId} (auto-generated ID):
+//     ownerId: string (required, immutable, 1..128 chars, == request.auth.uid on create)
+//     date: string (required, YYYY-MM-DD calendar date, length == 10)
+//     title: string (required, 1..100 chars)
+//     categories: list<string> (required, 1..4 unique values from: push, pull, legs, core)
+//     muscles: list<string> (required, 1..20 unique canonical muscle IDs)
+//     cardioMinutes: int | null (optional, absent or null, or integer 1..600 when 'cardio' in muscles)
+//     liked: bool (required)
+//     notes: string (optional, 0..1000 chars)
+//     posterTheme: string (required, enum: ember, amber, copper, lava, graphite, bronze, crimson, obsidian)
+//     createdAt: string (required, immutable, ISO 8601 timestamp, 10..40 chars)
+//     updatedAt: string (required, ISO 8601 timestamp, 10..40 chars)
+//
+// - Collection /profiles/{userId} (ID == Firebase Auth UID):
+//     ownerId: string (required, immutable, 1..128 chars, == userId)
+//     displayName: string (required, 1..80 chars)
+//     handle: string (optional, strictly lowercase [a-z0-9._-], 0..40 chars)
+//     bio: string (optional, 0..240 chars)
+//     favoriteWorkoutIds: list<string> (required, 0..4 unique strings, each 1..128 chars)
+//     updatedAt: string (required, ISO 8601 timestamp, 10..40 chars)
+//
+// - Collection /workoutPlans/{userId} (ID == Firebase Auth UID):
+//     ownerId: string (required, immutable, 1..128 chars, == userId)
+//     days: map with exact keys mon, tue, wed, thu, fri, sat, sun (each a list with size <= 30)
+//     updatedAt: string (required, ISO 8601 timestamp, 10..40 chars)
+//
+// Access Matrix:
+// - /workouts/{workoutId}:
+//     get, list: authenticated owner only (resource.data.ownerId == request.auth.uid; aligned with where('ownerId', '==', uid))
+//     create: authenticated owner only (request.resource.data.ownerId == request.auth.uid && isValidWorkout)
+//     update: authenticated owner only (resource.data.ownerId == request.auth.uid && immutable ownerId/createdAt && isValidWorkout)
+//     delete: authenticated owner only (resource.data.ownerId == request.auth.uid)
+// - /profiles/{userId}:
+//     get: authenticated owner only (isOwner(userId) && (resource == null || resource.data.ownerId == request.auth.uid))
+//     list: denied (unused surface)
+//     create: authenticated owner only (isOwner(userId) && request.resource.data.ownerId == userId && isValidProfile)
+//     update: authenticated owner only (isOwner(userId) && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == userId && immutable ownerId && isValidProfile)
+//     delete: authenticated owner only (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+// - /workoutPlans/{userId}:
+//     get: authenticated owner only (isOwner(userId) && (resource == null || resource.data.ownerId == request.auth.uid))
+//     list: denied (unused surface)
+//     create: authenticated owner only (isOwner(userId) && request.resource.data.ownerId == userId && isValidWorkoutPlan)
+//     update: authenticated owner only (isOwner(userId) && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == userId && immutable ownerId && isValidWorkoutPlan)
+//     delete: authenticated owner only (isOwner(userId) && resource.data.ownerId == request.auth.uid)
+// - All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDateString(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$");
+    }
+
+    function isValidIsoTimestamp(ts) {
+      return ts is string
+        && ts.size() >= 10
+        && ts.size() <= 40
+        && ts.matches("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$");
+    }
+
+    function isValidHandle(val) {
+      return val is string
+        && val.size() <= 40
+        && val.matches("^[a-z0-9._-]{0,40}$");
+    }
+
+    function validCategories() {
+      return ['push', 'pull', 'legs', 'core'];
+    }
+
+    function validMuscleIds() {
+      return [
+        'chest', 'upper_chest', 'front_delts', 'side_delts', 'rear_delts', 'triceps',
+        'lats', 'upper_back', 'traps', 'lower_back', 'biceps', 'forearms',
+        'quads', 'hamstrings', 'glutes', 'calves', 'adductors',
+        'abs', 'obliques', 'cardio'
+      ];
+    }
+
+    function validPosterThemes() {
+      return ['ember', 'amber', 'copper', 'lava', 'graphite', 'bronze', 'crimson', 'obsidian'];
+    }
+
+    function isValidCardioMinutes(val, muscles) {
+      return val == null || (val is int && val >= 1 && val <= 600 && 'cardio' in muscles);
+    }
+
+    function isValidWorkoutId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128;
+    }
+
+    function isValidFavoriteWorkoutIds(ids) {
+      return ids is list
+        && ids.size() <= 4
+        && (ids.size() <= 0 || isValidWorkoutId(ids[0]))
+        && (ids.size() <= 1 || isValidWorkoutId(ids[1]))
+        && (ids.size() <= 2 || isValidWorkoutId(ids[2]))
+        && (ids.size() <= 3 || isValidWorkoutId(ids[3]))
+        && ids.toSet().size() == ids.size();
+    }
+
+    function isValidPlanDayList(val) {
+      return val is list && val.size() <= 30;
+    }
+
+    function isValidWorkout(data) {
+      return data.keys().hasAll([
+          'ownerId', 'date', 'title', 'categories', 'muscles',
+          'liked', 'posterTheme', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'date', 'title', 'categories', 'muscles',
+          'cardioMinutes', 'liked', 'notes', 'posterTheme',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && isValidDateString(data.date)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.categories is list
+        && data.categories.size() >= 1
+        && data.categories.size() <= 4
+        && data.categories.toSet().size() == data.categories.size()
+        && validCategories().hasAll(data.categories)
+        && data.muscles is list
+        && data.muscles.size() >= 1
+        && data.muscles.size() <= 20
+        && data.muscles.toSet().size() == data.muscles.size()
+        && validMuscleIds().hasAll(data.muscles)
+        && (!('cardioMinutes' in data) || isValidCardioMinutes(data.cardioMinutes, data.muscles))
+        && data.liked is bool
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.posterTheme is string && data.posterTheme in validPosterThemes()
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'favoriteWorkoutIds', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'handle', 'bio',
+          'favoriteWorkoutIds', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && (!('handle' in data) || isValidHandle(data.handle))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 240))
+        && isValidFavoriteWorkoutIds(data.favoriteWorkoutIds)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkoutPlan(data) {
+      return data.keys().hasAll(['ownerId', 'days', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'days', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.days is map
+        && data.days.keys().hasAll(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+        && data.days.keys().hasOnly(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'])
+        && isValidPlanDayList(data.days.mon)
+        && isValidPlanDayList(data.days.tue)
+        && isValidPlanDayList(data.days.wed)
+        && isValidPlanDayList(data.days.thu)
+        && isValidPlanDayList(data.days.fri)
+        && isValidPlanDayList(data.days.sat)
+        && isValidPlanDayList(data.days.sun)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    match /workouts/{workoutId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidWorkout(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && isValidWorkout(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /profiles/{userId} {
+      allow get: if isOwner(userId)
+        && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && isValidProfile(request.resource.data);
+      allow update: if isOwner(userId)
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == userId
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidProfile(request.resource.data);
+      allow delete: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /workoutPlans/{userId} {
+      allow get: if isOwner(userId)
+        && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == userId
+        && isValidWorkoutPlan(request.resource.data);
+      allow update: if isOwner(userId)
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == userId
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidWorkoutPlan(request.resource.data);
+      allow delete: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

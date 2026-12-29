@@ -1,0 +1,27 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Environment & local secrets
+.env*
+
+# OS / logs / build caches
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Local uploaded assets & VM/editor dotfiles
+upload/
+.android/
+.bash_logout
+.bashrc
+.cache/
+.config/
+.dart-tool/
+.gemini/
+.gitconfig
+.gradle/
+.local/
+.npm/
+.profile
+.pub-cache/
