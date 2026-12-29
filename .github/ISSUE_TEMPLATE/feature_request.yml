@@ -1,0 +1,22 @@
+name: Feature Request
+description: Suggest an improvement, workout exercise, or UI idea for ironboxd.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or change?
+      description: Keep it clear and concise.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would this help?
+      description: Share how you'd use it during workouts or planning.
+  - type: textarea
+    id: mockups
+    attributes:
+      label: References or mockups (optional)
+      description: Attach sketches, screenshots, or links for inspiration.

@@ -1,7 +1,13 @@
 {
   "name": "ironboxd",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.4.0",
+  "description": "Minimal gym workout planner & diary with an interactive stacked weekday deck, muscle highlights, and frosted orange-and-black glassmorphism.",
+  "homepage": "https://ironboxd.cloud.run",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aayushap2007/ironboxd.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

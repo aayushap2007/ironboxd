@@ -13,7 +13,11 @@
 node_modules/.cache/
 .turbo/
 upload/
+docs/
+.github/
 *.pdf
+*.md
+.editorconfig
 coverage/
 *.map
 *.d.ts

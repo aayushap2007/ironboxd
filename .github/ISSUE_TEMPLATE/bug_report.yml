@@ -1,0 +1,38 @@
+name: Bug Report
+description: Report a visual glitch, scrolling issue, or unexpected behavior in ironboxd.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Briefly describe the bug you ran into.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce it?
+      placeholder: |
+        1. Open the Workout tab
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device / Viewport
+      options:
+        - Mobile (iOS Safari)
+        - Mobile (Android Chrome)
+        - Desktop (Chrome / Edge / Brave)
+        - Desktop (Safari / Firefox)
+        - Other
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Drag and drop screenshots or recordings if helpful.
