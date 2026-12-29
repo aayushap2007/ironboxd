@@ -306,7 +306,7 @@ gcloud alpha run deploy ironboxd \
 ├── CODE_OF_CONDUCT.md          # Community standards (Contributor Covenant 2.1)
 ├── CONTRIBUTING.md             # Contributor setup & conventions
 ├── SECURITY.md                 # Disclosure policy & security model
-├── Ironboxd_Showcase.pdf       # 11-page visual presentation PDF
+├── Ironboxd_Showcase.pdf       # 13-page visual presentation PDF
 ├── firebase-applet-config.json # Firebase Web SDK config
 ├── firebase-blueprint.json     # Firestore schema specification
 ├── firestore.rules             # Owner-only Firestore security rules
