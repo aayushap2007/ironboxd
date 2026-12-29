@@ -12,6 +12,7 @@ dist/
 
 # Local uploaded assets & VM/editor dotfiles
 upload/
+aayushap2007/
 .android/
 .bash_logout
 .bashrc
