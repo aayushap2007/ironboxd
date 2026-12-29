@@ -67,7 +67,7 @@ No account is required to explore — visitors automatically get a fully interac
 | **Profile Counters (Fractions)** | **Profile Counters (`%` Toggle Mode)** |
 | <img src="docs/screenshots/profile-overview.jpg" alt="Profile showing fraction counters for This Year, This Month, and This Week" /> | <img src="docs/screenshots/profile-percent.jpg" alt="Profile showing percentage toggle counters and monthly calendar" /> |
 
-> Want a standalone presentation deck? Open **[`Ironboxd_Showcase.pdf`](Ironboxd_Showcase.pdf)** (11 full-bleed `16:9` retina pages).
+> Want a standalone presentation deck? Open **[`Ironboxd_Showcase.pdf`](Ironboxd_Showcase.pdf)** (13 full-bleed `16:9` retina pages).
 
 ---
 
